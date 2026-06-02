@@ -1,0 +1,226 @@
+ПОДРОБНЫЙ ГАЙД ПО ПРОЕКТУ WPFAPP4 / "СТРОЙМАТЕРИАЛЫ"
+
+1. ЧТО ЭТО ЗА ПРОЕКТ
+Это настольное WPF-приложение для магазина строительных материалов "СтройМатериалы".
+Приложение работает с базой данных SQL Server StroyMaterials через Entity Framework Core.
+
+В проекте реализованы:
+- авторизация;
+- вход как гость;
+- просмотр каталога товаров;
+- поиск, фильтрация и сортировка товаров для менеджера и администратора;
+- просмотр заказов в карточном виде;
+- добавление, редактирование и удаление товаров;
+- добавление, редактирование и удаление заказов;
+- формирование TXT-отчета;
+- глобальные стили интерфейса по заданию.
+
+2. ЧТО УЖЕ СДЕЛАНО В ПРОЕКТЕ
+На текущий момент в проекте уже выполнено:
+- проект переведен с тематики игрушек на тематику строительных материалов;
+- подключение переведено на базу данных StroyMaterials;
+- создан отдельный SQL-скрипт для создания и заполнения БД;
+- импортированы данные из Excel-файлов варианта;
+- импортированы новые изображения товаров;
+- настроен логотип icon.png и иконка приложения app.ico;
+- для товаров без фото используется picture.png;
+- старые изображения прошлого проекта удалены из рабочей части проекта;
+- окно заказов переделано с таблицы на карточки;
+- глобальные стили приведены под требования макета:
+  основной фон #FFFFFF;
+  дополнительный фон #DAA520;
+  акцент #B8860B;
+  фон карточки при скидке больше 12%: #F4A460;
+  шрифт Calibri.
+
+3. СТРУКТУРА ПРОЕКТА
+Основные папки:
+- Models - модели базы данных и контекст EF Core;
+- Windows - окна приложения;
+- Services - вспомогательная логика;
+- Assets\Images - логотип, иконка приложения, fallback-изображение;
+- Assets\Products - изображения товаров;
+- Docs - документация и SQL-скрипт;
+- Reports - сюда сохраняются TXT-отчеты.
+
+Основные окна:
+- LoginWindow - вход в систему;
+- ProductListWindow - каталог товаров;
+- ProductEditWindow - форма добавления и редактирования товара;
+- OrdersWindow - список заказов;
+- OrderEditWindow - форма добавления и редактирования заказа.
+
+4. ГЛОБАЛЬНЫЕ СТИЛИ
+Глобальные стили находятся в файле App.xaml.
+
+Используемые требования:
+- шрифт: Calibri;
+- основной фон: #FFFFFF;
+- дополнительный фон: #DAA520;
+- акцентный цвет: #B8860B;
+- фон товара при скидке больше 12%: #F4A460.
+
+Логотип и иконка:
+- логотип на окнах: Assets\Images\icon.png;
+- иконка приложения: Assets\Images\app.ico;
+- fallback для товара без изображения: Assets\Images\picture.png.
+
+5. ПОДКЛЮЧЕНИЕ К БАЗЕ ДАННЫХ
+Строка подключения находится в файле:
+Models\AppDbContext.cs
+
+Текущее подключение:
+Server=localhost,1433;Database=StroyMaterials;User Id=sa;Password=StrongPassword123!;TrustServerCertificate=True;Encrypt=False;
+
+Перед запуском нужно проверить:
+- SQL Server запущен;
+- сервер доступен на localhost,1433;
+- логин sa и пароль корректны;
+- база StroyMaterials создана;
+- таблицы заполнены данными.
+
+6. ПАКЕТЫ И ЗАВИСИМОСТИ
+Целевая платформа:
+- .NET 8.0 Windows;
+- WPF.
+
+Основные NuGet-пакеты:
+- Microsoft.EntityFrameworkCore 8.0.27
+- Microsoft.EntityFrameworkCore.Design 8.0.27
+- Microsoft.EntityFrameworkCore.SqlServer 8.0.27
+- Microsoft.EntityFrameworkCore.Tools 8.0.27
+
+Если пакеты нужно установить заново, выполнить в корне проекта:
+dotnet add package Microsoft.EntityFrameworkCore --version 8.0.27
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 8.0.27
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 8.0.27
+dotnet add package Microsoft.EntityFrameworkCore.Tools --version 8.0.27
+
+После этого:
+dotnet restore
+
+7. КАК СОЗДАТЬ И ЗАПОЛНИТЬ БАЗУ
+Готовый файл:
+Docs\create_stroymaterials_db.sql
+
+Что важно:
+- в файле можно менять только первую строку с именем БД;
+- файл рассчитан на запуск через sqlcmd или через SSMS с включенным SQLCMD Mode.
+
+Переменная имени БД:
+:setvar DatabaseName "StroyMaterials"
+
+Запуск через sqlcmd:
+sqlcmd -f 65001 -S localhost,1433 -U sa -P StrongPassword123! -i Docs\create_stroymaterials_db.sql
+
+Почему используется -f 65001:
+- чтобы корректно загрузились русские данные из UTF-8 файла.
+
+8. КАК СОБРАТЬ И ЗАПУСТИТЬ ПРОЕКТ
+Открыть PowerShell в папке проекта:
+D:\GitRepos\wpf1\WpfApp4
+
+Проверка SDK:
+dotnet --info
+
+Сборка:
+dotnet build
+
+Запуск:
+dotnet run
+
+Очистка и повторная сборка:
+dotnet clean
+dotnet build
+
+9. КОНТРОЛЬНЫЕ ДАННЫЕ БД
+После загрузки SQL-скрипта в базе должны быть:
+- товаров: 30;
+- заказов: 10;
+- пользователей: 10;
+- пунктов выдачи: 36.
+
+Проверка через sqlcmd:
+sqlcmd -f 65001 -S localhost,1433 -U sa -P StrongPassword123! -d StroyMaterials -Q "SELECT COUNT(*) AS ProductCount FROM Products; SELECT COUNT(*) AS OrderCount FROM Orders; SELECT COUNT(*) AS UserCount FROM Users; SELECT COUNT(*) AS PickupCount FROM PickupPoints;"
+
+10. ТЕСТОВЫЕ УЧЕТНЫЕ ЗАПИСИ
+Администратор:
+- ФИО: Ворсин Петр Евгеньевич
+- Логин: 94d5ous@gmail.com
+- Пароль: uzWC67
+
+Менеджер:
+- ФИО: Степанов Михаил Артёмович
+- Логин: 1diph5e@tutanota.com
+- Пароль: 8ntwUp
+
+Авторизированный клиент:
+- ФИО: Михайлюк Анна Вячеславовна
+- Логин: 5d4zbu@tutanota.com
+- Пароль: rwVDh9
+
+Гость:
+- вход по кнопке "Продолжить как гость" без логина и пароля.
+
+11. ВАЖНЫЕ ФАЙЛЫ
+- App.xaml - глобальные стили;
+- Models\AppDbContext.cs - подключение к БД;
+- Windows\LoginWindow.xaml - вход;
+- Windows\ProductListWindow.xaml - каталог товаров;
+- Windows\ProductEditWindow.xaml - форма товара;
+- Windows\OrdersWindow.xaml - карточки заказов;
+- Windows\OrderEditWindow.xaml - форма заказа;
+- Services\ImageHelper.cs - загрузка фото товаров и fallback-картинки;
+- Services\TxtReportService.cs - генерация TXT-отчета;
+- Docs\create_stroymaterials_db.sql - создание и заполнение БД.
+
+12. КАК РАБОТАЕТ TXT-ОТЧЕТ
+Отчет создается из окна заказов по кнопке "TXT отчет".
+Путь сохранения:
+Reports\report_ГГГГММДД_ЧЧММСС.txt
+
+В отчет попадает:
+- общая сводка по базе;
+- товары со скидкой более 12%;
+- товары с малым остатком;
+- список заказов;
+- список товаров;
+- список пользователей;
+- список пунктов выдачи.
+
+13. ЕСЛИ ЧТО-ТО НЕ РАБОТАЕТ
+Если не подключается БД:
+- проверить строку подключения в Models\AppDbContext.cs;
+- проверить запуск SQL Server;
+- проверить наличие базы StroyMaterials;
+- проверить логин sa и пароль;
+- проверить порт 1433.
+
+Если не загружаются картинки:
+- проверить наличие файлов в Assets\Products;
+- проверить значения Photo в таблице Products;
+- для пустых Photo автоматически должен использоваться Assets\Images\picture.png.
+
+Если не запускается проект:
+- выполнить dotnet restore;
+- выполнить dotnet build;
+- проверить, что установлен .NET SDK 8;
+- проверить, что проект собирается без ручных изменений в .csproj.
+
+14. КОРОТКАЯ ВЫЖИМКА
+Команды:
+dotnet restore
+dotnet build
+dotnet run
+
+База:
+sqlcmd -f 65001 -S localhost,1433 -U sa -P StrongPassword123! -i Docs\create_stroymaterials_db.sql
+
+Главное для демонстрации:
+- вход под разными ролями;
+- каталог товаров;
+- фильтрация и сортировка;
+- карточки заказов;
+- добавление и редактирование сущностей;
+- TXT-отчет;
+- соблюдение глобального стиля по заданию.
